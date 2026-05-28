@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model CronJob {
+  id          String    @id @default(cuid())
+  name        String
+  schedule    String    // e.g. "* * * * *"
+  url         String
+  method      String    @default("GET")
+  payload     String?
+  isActive    Boolean   @default(true)
+  lastRun     DateTime?
+  nextRun     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  logs        JobLog[]
+}
+
+model JobLog {
+  id          String    @id @default(cuid())
+  jobId       String
+  job         CronJob   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  status      String    // "SUCCESS", "FAILED"
+  httpStatus  Int?
+  response    String?
+  error       String?
+  durationMs  Int?
+  createdAt   DateTime  @default(now())
+}
